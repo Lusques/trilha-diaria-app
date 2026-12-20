@@ -1,33 +1,53 @@
-# Trilha diária
+<!--
+  README feito só de imagens, no mesmo visual do README do perfil Lusques.
+  Para mudar textos: edite ferramentas/gerar_readme.py.
+  Para refazer:
+    python ferramentas/prints.py        (prints das telas, com dados de exemplo)
+    python ferramentas/gerar_readme.py  (imagens do README)
+  Depois aumente o ?v=N das imagens que mudaram (senão o navegador mostra a versão antiga).
+  Regra do visual: nenhum texto abaixo de 16 px na tela.
 
-App de estudo com o Alexander, o pato do Estúdio Lanternim. Acompanha a trilha full stack da Alura: missões do dia, ofensiva, cards de reforço e o caminho dos cursos.
+  Montar o app:
+    npm install
+    npm run build      (só o site, em www/)
+    npm run android    (site + projeto Android)
+  O APK sai sozinho pelo GitHub Actions (.github/workflows/apk.yml) a cada push na main.
+  A chave em www/config.js é a PÚBLICA do Supabase, feita para ficar no app. A secreta nunca entra aqui.
+  O esquema do banco está em supabase/esquema.sql.
+-->
 
-- **Site:** publicado pelo GitHub Pages a partir da pasta `www/`.
-- **Conta e sincronização:** Supabase, com login por e-mail e senha. Cada pessoa só lê e grava as próprias linhas (row level security), e cadastros novos estão fechados.
-- **Android:** app com Capacitor e alertas no horário do lembrete e às 21:30 nos dias de estudo (o das 21:30 some quando a meta do dia é batida). O GitHub Actions monta o APK a cada mudança e publica em [Versões](https://github.com/Lusques/trilha-diaria-app/releases/latest).
+<p align="center">
+  <img src="readme/topo.png?v=1" width="100%" alt="Trilha diária: meu app de estudo para não largar a trilha full stack. App de Android e web, com Supabase.">
+</p>
 
-## Instalar no Android
+<p align="center">
+  <img src="readme/sobre.png?v=1" width="100%" alt="O que é: um app no estilo de jogo para estudar um pouco todo dia. Calcula quanto estudar por dia e diz se estou em dia, adiantado ou atrasado. 5 dias de estudo por semana, 39 cursos em 9 fases, 2 alertas por dia.">
+</p>
 
-1. No celular, abra a [última versão](https://github.com/Lusques/trilha-diaria-app/releases/latest) e baixe `trilha-diaria.apk`.
-2. Toque no arquivo. Se o Android pedir, permita instalar apps desta fonte.
-3. Entre com a sua conta e permita as notificações.
+<p align="center">
+  <img src="readme/telas-1.png?v=1" width="100%" alt="As telas: Hoje, com a meta do dia e as tarefas; Caminho, com os cursos em gemas; Ofensiva, com os dias seguidos.">
+</p>
 
-Versões novas instalam por cima da antiga: o APK sai sempre com a mesma chave de teste (`android/app/trilha-debug.keystore`, senha padrão `android`, que não é segredo).
+<p align="center">
+  <img src="readme/telas-2.png?v=1" width="100%" alt="Mais telas: Cards, para explicar o termo sem olhar; Nota, com difícil, médio ou fácil; Perfil, com a situação e as medalhas.">
+</p>
 
-## Montar
+<p align="center">
+  <img src="readme/como.png?v=1" width="100%" alt="Como funciona: estudo na Alura, bato a meta do dia, reviso com cards, recebo os alertas e levo as explicações para o chat.">
+</p>
 
-```
-npm install
-npm run build      # só o site
-npm run android    # site + projeto Android
-```
+<p align="center">
+  <a href="https://github.com/Lusques/trilha-diaria-app/releases/latest">
+    <img src="readme/instalar.png?v=1" width="100%" alt="Instalar no Android: baixe o trilha-diaria.apk na página de versões, toque no arquivo, entre na sua conta e permita as notificações.">
+  </a>
+</p>
 
-O `build` junta `src/modelo.html`, os dados dos cursos e o Alexander em `www/index.html`.
+<p align="center">
+  <img src="readme/dentro.png?v=1" width="100%" alt="Por dentro: HTML, CSS e JavaScript, Capacitor, notificações locais, Supabase com PostgreSQL e Row Level Security, GitHub Actions e GitHub Pages.">
+</p>
 
-## Sobre a chave em `www/config.js`
-
-É a chave **pública** do Supabase, feita para ficar no app. Sem login ela não lê nem grava nada. A chave secreta nunca entra no repositório.
-
----
-
-um app Lanternim
+<p align="center">
+  <a href="https://github.com/Lusques">
+    <img src="readme/assinatura.png?v=1" width="100%" alt="Feito por Lucas Silva, front-end pleno estudando para virar full stack.">
+  </a>
+</p>

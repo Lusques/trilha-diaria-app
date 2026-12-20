@@ -301,6 +301,8 @@ h2{font-size:20px;margin-bottom:12px}
 #entrada{padding-top:calc(var(--e4) + env(safe-area-inset-top,0px));padding-bottom:calc(var(--e4) + env(safe-area-inset-bottom,0px))}
 .so-app,.so-web{display:none}
 body.app .so-app,body.web .so-web{display:flex}
+/* dica de teclado só onde tem teclado */
+@media (hover:none),(pointer:coarse){.dica{display:none}}
 /* ---------- entrada (login) */
 #entrada{position:fixed;inset:0;z-index:40;display:none;overflow-y:auto;padding:var(--e4) var(--e2)}
 body.sem-conta #entrada{display:block}
@@ -334,7 +336,7 @@ input[type=email],input[type=password]{font:inherit;font-size:18px;min-height:48
    <button class="btn pri" id="eBotao" type="submit">Entrar</button>
    <button class="lnk" id="eTroca" type="button">Criar conta</button>
   </form>
-  <p class="assina">um app Lanternim</p>
+  <p class="assina">feito por Lucas Silva</p>
  </div>
 </div>
 <div id="app">
@@ -362,7 +364,7 @@ input[type=email],input[type=password]{font:inherit;font-size:18px;min-height:48
   <div class="sec"><h2>Plano da semana</h2><p class="apoio" id="planoTxt"></p><div class="semana" id="semana"></div></div>
 
   <div class="sec"><div class="cab"><h2 id="desTit">Desafio do mês</h2><span class="apoio" id="desNum"></span></div><div class="barra"><i id="desBar"></i></div><p class="apoio" id="desTxt"></p></div>
-  <div class="marca">um app <b>Lanternim</b></div>
+  <div class="marca">feito por <b>Lucas Silva</b></div>
   <div class="acao sobre-abas"><a class="btn pri" href="#foco">Começar a estudar</a></div>
  </section>
 
@@ -392,7 +394,7 @@ input[type=email],input[type=password]{font:inherit;font-size:18px;min-height:48
    <button id="virarWidget" style="display:none">Modo widget<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M9 5l7 7-7 7"/></svg></button>
   </div>
   <button class="btn vio" id="instalar" style="display:none;margin-top:var(--e3);width:100%">Instalar como app</button>
-  <div class="marca">um app <b>Lanternim</b></div>
+  <div class="marca">feito por <b>Lucas Silva</b></div>
  </section>
 
  <section class="vista" id="v-foco" aria-label="Foco">
@@ -653,7 +655,7 @@ function desenharCaminho() {
         <div class="rot">${est === 'atual' ? '<span class="selo">Você está aqui</span><br>' : ''}${esc(s.c)}${pc > 0 && pc < 100 ? ' · ' + pc + '%' : ''}</div></div>`;
     });
   });
-  $('v-caminho').innerHTML = h + '<div class="marca">um app <b>Lanternim</b></div>';
+  $('v-caminho').innerHTML = h + '<div class="marca">feito por <b>Lucas Silva</b></div>';
 }
 function tarefasDoDia() {
   const c = atual() || SEMANAS[38], wd = hoje0().getDay(), m = metaHoje(), termo = c.g[(wd + 6) % 7 % c.g.length], t = [];
