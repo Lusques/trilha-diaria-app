@@ -4,9 +4,17 @@
   "private": true,
   "description": "Trilha diária: app de estudo com o Alexander, um app Lanternim",
   "scripts": {
-    "build": "python ferramentas/montar.py"
+    "build": "python ferramentas/montar.py",
+    "android": "npm run build && npx cap sync android"
   },
   "dependencies": {
+    "@capacitor/android": "^8.7.1",
+    "@capacitor/core": "^8.7.1",
+    "@capacitor/local-notifications": "^8.3.2",
     "@supabase/supabase-js": "^2"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^8.7.1"
   }
 }

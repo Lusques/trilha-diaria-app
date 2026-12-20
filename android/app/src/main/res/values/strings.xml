@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Trilha diária</string>
+    <string name="title_activity_main">Trilha diária</string>
+    <string name="package_name">com.lanternim.trilhadiaria</string>
+    <string name="custom_url_scheme">com.lanternim.trilhadiaria</string>
+</resources>

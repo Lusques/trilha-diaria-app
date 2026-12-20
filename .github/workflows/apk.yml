@@ -1,0 +1,48 @@
+name: Montar APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      VERSAO: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+      - run: npm ci
+      - run: npm run android
+      - name: Montar
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk trilha-diaria.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trilha-diaria-apk
+          path: trilha-diaria.apk
+      - name: Publicar na página de versões
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v1.0.$VERSAO" trilha-diaria.apk \
+            --title "Trilha diária 1.0.$VERSAO" \
+            --notes "APK para Android. Baixe o arquivo trilha-diaria.apk no celular e instale por cima da versão anterior." \
+            --latest

@@ -296,6 +296,11 @@ h2{font-size:20px;margin-bottom:12px}
  @keyframes treme{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
 }
 
+/* ---------- celular: área do relógio e da barra de gestos */
+.topo{padding-top:env(safe-area-inset-top,0px);height:calc(56px + env(safe-area-inset-top,0px))}
+#entrada{padding-top:calc(var(--e4) + env(safe-area-inset-top,0px));padding-bottom:calc(var(--e4) + env(safe-area-inset-bottom,0px))}
+.so-app,.so-web{display:none}
+body.app .so-app,body.web .so-web{display:flex}
 /* ---------- entrada (login) */
 #entrada{position:fixed;inset:0;z-index:40;display:none;overflow-y:auto;padding:var(--e4) var(--e2)}
 body.sem-conta #entrada{display:block}
@@ -428,7 +433,9 @@ input[type=email],input[type=password]{font:inherit;font-size:18px;min-height:48
  <section class="vista" id="v-ajustes" aria-label="Ajustes">
   <div class="sec" style="margin-top:var(--e1)"><h2>Dias em que prefiro estudar</h2><div class="diasPref" id="diasPref"></div></div>
   <div class="sec"><label for="cfgCap"><h2>Máximo por dia, em minutos</h2></label><input id="cfgCap" type="number" min="15" max="480" step="15" style="width:140px"><p class="apoio" style="margin-top:var(--e1)">Se o curso não couber nos seus dias, o plano usa outros dias e avisa.</p></div>
-  <div class="sec"><label for="cfgHora"><h2>Horário do lembrete</h2></label><input id="cfgHora" type="time" style="width:170px"><p class="apoio" style="margin-top:var(--e1)" id="avisoApp">Os alertas chegam no app de Android: no horário escolhido e às 21h30 se a meta não foi batida.</p></div>
+  <div class="sec"><label for="cfgHora"><h2>Horário do lembrete</h2></label><input id="cfgHora" type="time" style="width:170px"><p class="apoio" style="margin-top:var(--e1)" id="avisoApp">Os alertas chegam no app de Android: no horário escolhido e às 21h30 se a meta não foi batida.</p>
+  <button class="btn so-app" id="alertaBtn" style="margin-top:var(--e2)">Ativar alertas</button>
+  <a class="btn so-web" href="https://github.com/Lusques/trilha-diaria-app/releases/latest/download/trilha-diaria.apk" style="margin-top:var(--e2)">Baixar o app de Android</a></div>
   <div class="sec"><h2>Conta</h2><div class="conta"><p class="apoio" id="contaEmail"></p><button class="btn" id="sair">Sair</button></div></div>
  </section>
 </div>
@@ -502,7 +509,7 @@ const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return 
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 const pend = {};
 function salvar(path, data) {
-  lsSave();
+  lsSave(); agendarDepois();
   if (!db) return;
   clearTimeout(pend[path]);
   pend[path] = setTimeout(() => { delete pend[path]; db.doc(path).set(data).catch(e => toast('Não consegui salvar: ' + (e.message || e))); }, 600);
@@ -983,7 +990,7 @@ async function baixarTudo() {
     else if (r.colecao === 'cursos') novo.cursos[r.valor.n] = { pct: r.valor.pct || 0, h: r.valor.h || 8, nota: r.valor.nota || '' };
     else if (r.colecao === 'cards') novo.cards[r.valor.n] = r.valor.t || {};
   }
-  Object.assign(S, novo); lsSave(); tudo();
+  Object.assign(S, novo); lsSave(); tudo(); agendarDepois();
 }
 function enviarLocal() {
   // conta nova: sobe o que já estava neste aparelho, se houver
@@ -1022,6 +1029,69 @@ sb.auth.getSession().then(({ data }) => entrou(data.session));
 sb.auth.onAuthStateChange((_ev, sessao) => entrou(sessao));
 // ao voltar para o app, puxa o que mudou no outro aparelho
 document.addEventListener('visibilitychange', () => { if (!document.hidden && usuario && !Object.keys(pend).length) baixarTudo(); });
+
+// ---------- alertas no Android (só no app instalado)
+const NATIVO = !!window.Capacitor?.isNativePlatform?.();
+const LN = NATIVO ? window.Capacitor.Plugins.LocalNotifications : null;
+document.body.classList.add(NATIVO ? 'app' : 'web');
+const DIAS_ALERTA = 14;
+const idAlerta = (d, n) => Number(ymd(d).slice(2).replace(/-/g, '')) * 10 + n; // ex.: 2612231
+function textoAlertas(perm, exato) {
+  const [hh, mm] = S.cfg.hora.split(':');
+  if (perm !== 'granted') return 'Alertas desligados. Toque em "Ativar alertas" e permita as notificações.';
+  return `Alertas ligados: às ${hh}h${mm === '00' ? '' : mm} nos dias de estudo, e às 21h30 se a meta não foi batida.` + (exato ? '' : ' O Android pode atrasar uns minutos: toque no botão para liberar o horário exato.');
+}
+async function estadoAlertas() {
+  if (!LN) return;
+  const perm = (await LN.checkPermissions()).display;
+  let exato = true; try { exato = (await LN.checkExactNotificationSetting()).exact_alarm === 'granted'; } catch (e) {}
+  $('avisoApp').textContent = textoAlertas(perm, exato);
+  const b = $('alertaBtn');
+  b.style.display = perm === 'granted' && exato ? 'none' : '';
+  b.textContent = perm !== 'granted' ? 'Ativar alertas' : 'Liberar horário exato';
+  b.onclick = async () => {
+    if (perm !== 'granted') await LN.requestPermissions();
+    else { try { await LN.changeExactNotificationSetting(); } catch (e) {} }
+    await agendarAlertas(); estadoAlertas();
+  };
+}
+async function agendarAlertas() {
+  if (!LN || !usuario) return;
+  if ((await LN.checkPermissions()).display !== 'granted') return;
+  const pendentes = (await LN.getPending()).notifications;
+  if (pendentes.length) await LN.cancel({ notifications: pendentes.map(n => ({ id: n.id })) });
+  const agora = new Date(), [hh, mm] = S.cfg.hora.split(':').map(Number), p = plano(), c = atual();
+  const nomeCurso = c ? c.c.split(':')[0] : 'o curso';
+  const lista = [];
+  for (let i = 0; i < DIAS_ALERTA; i++) {
+    const d = addD(hoje0(), i);
+    if (d < INICIO) continue;
+    const doPlano = p && p.usar.some(x => +x === +d);
+    if (!doPlano && !S.cfg.dias.includes(d.getDay())) continue;
+    const reg = S.dias[ymd(d)] || {};
+    const meta = i === 0 ? metaHoje() : (doPlano ? p.porDia : 0);
+    if (reg.folga || (i === 0 && (!meta || (reg.min || 0) >= meta))) continue;
+    const falta = Math.max(0, meta - (reg.min || 0)), of = ofensiva();
+    const quanto = falta ? `${hm(falta)} de ${nomeCurso}` : nomeCurso;
+    const a1 = new Date(d); a1.setHours(hh, mm, 0, 0);
+    const a2 = new Date(d); a2.setHours(21, 30, 0, 0);
+    if (a1 > agora) lista.push({ id: idAlerta(d, 1), title: 'Hora de estudar', body: `Hoje é dia de estudo: ${quanto}.`, schedule: { at: a1, allowWhileIdle: true } });
+    if (a2 > agora && a2 > a1) lista.push({ id: idAlerta(d, 2), title: 'Última chamada', body: `Faltam ${falta ? hm(falta) : 'os minutos de hoje'}. ${i === 0 && of ? `Sua ofensiva de ${of} dias acaba hoje.` : 'Não deixe a ofensiva cair.'}`, schedule: { at: a2, allowWhileIdle: true } });
+  }
+  if (lista.length) await LN.schedule({ notifications: lista });
+}
+let tAlerta;
+function agendarDepois() { if (!LN) return; clearTimeout(tAlerta); tAlerta = setTimeout(() => agendarAlertas().catch(e => console.warn('alertas', e)), 1500); }
+if (LN) {
+  // pede a permissão uma vez, logo que a pessoa entra
+  sb.auth.onAuthStateChange((_ev, sessao) => { if (sessao) setTimeout(async () => {
+    if ((await LN.checkPermissions()).display === 'prompt') await LN.requestPermissions().catch(() => {});
+    agendarDepois(); estadoAlertas();
+  }, 800); });
+  LN.addListener('localNotificationActionPerformed', () => { location.hash = '#missoes'; });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { agendarDepois(); estadoAlertas(); } });
+  setInterval(agendarDepois, 30 * 60000);
+}
 }
 </script>
 </body>
