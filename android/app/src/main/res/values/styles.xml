@@ -13,6 +13,12 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
+        <!-- barras do relógio e dos gestos escuras, com ícones claros, no tom do app -->
+        <item name="android:windowBackground">@color/fundo_app</item>
+        <item name="android:statusBarColor">@color/fundo_app</item>
+        <item name="android:navigationBarColor">@color/fundo_barra</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
     </style>
 
 
