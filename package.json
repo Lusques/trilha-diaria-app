@@ -1,0 +1,12 @@
+{
+  "name": "trilha-diaria-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Trilha diária: app de estudo com o Alexander, um app Lanternim",
+  "scripts": {
+    "build": "python ferramentas/montar.py"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2"
+  }
+}
