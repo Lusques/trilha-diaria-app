@@ -2,8 +2,16 @@
   "appId": "com.lanternim.trilhadiaria",
   "appName": "Trilha diária",
   "webDir": "www",
-  "android": { "backgroundColor": "#12102a" },
+  "android": {
+    "backgroundColor": "#12102a"
+  },
   "plugins": {
-    "LocalNotifications": { "smallIcon": "ic_stat_trilha", "iconColor": "#F0A63A" }
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_trilha",
+      "iconColor": "#F0A63A"
+    },
+    "SystemBars": {
+      "style": "DARK"
+    }
   }
 }
